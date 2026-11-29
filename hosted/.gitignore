@@ -2,3 +2,7 @@ dist/
 node_modules/
 .env
 .env.*
+!.env.example
+.dev.vars*
+
+__pycache__/

@@ -1,0 +1,368 @@
+[
+  {
+    "clip": "pedestrian",
+    "sourceSha256": "bfadaa62cccb42db875d50bb842aa0964fbf72040432e4097c1df59e043e0c26",
+    "ffmpeg": "ffmpeg version 7.1.5-0+deb13u1 Copyright (c) 2000-2026 the FFmpeg developers",
+    "startSeconds": 1.0,
+    "durationSeconds": 12,
+    "segmentSeconds": 4,
+    "ladders": {
+      "iq": [
+        {
+          "rate": 90,
+          "initBytes": 848,
+          "segments": [
+            {
+              "bytes": 48411,
+              "quality": 81.3476
+            },
+            {
+              "bytes": 44333,
+              "quality": 82.0477
+            },
+            {
+              "bytes": 50025,
+              "quality": 82.7267
+            }
+          ]
+        },
+        {
+          "rate": 195,
+          "initBytes": 852,
+          "segments": [
+            {
+              "bytes": 101730,
+              "quality": 87.0402
+            },
+            {
+              "bytes": 98426,
+              "quality": 87.8583
+            },
+            {
+              "bytes": 104734,
+              "quality": 87.6956
+            }
+          ]
+        },
+        {
+          "rate": 350,
+          "initBytes": 851,
+          "segments": [
+            {
+              "bytes": 180585,
+              "quality": 90.4941
+            },
+            {
+              "bytes": 176652,
+              "quality": 91.3835
+            },
+            {
+              "bytes": 187444,
+              "quality": 90.7224
+            }
+          ]
+        }
+      ],
+      "hls": [
+        {
+          "rate": 90,
+          "initBytes": 847,
+          "segments": [
+            {
+              "bytes": 41359,
+              "quality": 80.3479
+            },
+            {
+              "bytes": 44211,
+              "quality": 81.8692
+            },
+            {
+              "bytes": 50933,
+              "quality": 82.9156
+            }
+          ]
+        },
+        {
+          "rate": 195,
+          "initBytes": 852,
+          "segments": [
+            {
+              "bytes": 88424,
+              "quality": 86.2118
+            },
+            {
+              "bytes": 94259,
+              "quality": 87.576
+            },
+            {
+              "bytes": 107398,
+              "quality": 87.9028
+            }
+          ]
+        },
+        {
+          "rate": 350,
+          "initBytes": 850,
+          "segments": [
+            {
+              "bytes": 158315,
+              "quality": 89.744
+            },
+            {
+              "bytes": 167027,
+              "quality": 91.0658
+            },
+            {
+              "bytes": 192801,
+              "quality": 90.8772
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "clip": "seagulls",
+    "sourceSha256": "a78f9bb472d4e0118407c9a4677f29e71b4da109f8c2daa3a5734aab22b8c47e",
+    "ffmpeg": "ffmpeg version 7.1.5-0+deb13u1 Copyright (c) 2000-2026 the FFmpeg developers",
+    "startSeconds": 5.0,
+    "durationSeconds": 12,
+    "segmentSeconds": 4,
+    "ladders": {
+      "iq": [
+        {
+          "rate": 90,
+          "initBytes": 869,
+          "segments": [
+            {
+              "bytes": 10047,
+              "quality": 98.6435
+            },
+            {
+              "bytes": 10073,
+              "quality": 98.7444
+            },
+            {
+              "bytes": 9806,
+              "quality": 98.7115
+            }
+          ]
+        },
+        {
+          "rate": 195,
+          "initBytes": 873,
+          "segments": [
+            {
+              "bytes": 30453,
+              "quality": 99.2101
+            },
+            {
+              "bytes": 35833,
+              "quality": 99.2998
+            },
+            {
+              "bytes": 35275,
+              "quality": 99.3159
+            }
+          ]
+        },
+        {
+          "rate": 350,
+          "initBytes": 870,
+          "segments": [
+            {
+              "bytes": 94201,
+              "quality": 99.4626
+            },
+            {
+              "bytes": 111177,
+              "quality": 99.5353
+            },
+            {
+              "bytes": 108834,
+              "quality": 99.5641
+            }
+          ]
+        }
+      ],
+      "hls": [
+        {
+          "rate": 90,
+          "initBytes": 868,
+          "segments": [
+            {
+              "bytes": 40808,
+              "quality": 99.0284
+            },
+            {
+              "bytes": 47456,
+              "quality": 99.1301
+            },
+            {
+              "bytes": 46277,
+              "quality": 99.1497
+            }
+          ]
+        },
+        {
+          "rate": 195,
+          "initBytes": 873,
+          "segments": [
+            {
+              "bytes": 87637,
+              "quality": 99.3651
+            },
+            {
+              "bytes": 104984,
+              "quality": 99.4523
+            },
+            {
+              "bytes": 100098,
+              "quality": 99.4817
+            }
+          ]
+        },
+        {
+          "rate": 350,
+          "initBytes": 869,
+          "segments": [
+            {
+              "bytes": 159745,
+              "quality": 99.5277
+            },
+            {
+              "bytes": 185988,
+              "quality": 99.6024
+            },
+            {
+              "bytes": 180698,
+              "quality": 99.6288
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "clip": "waterfall",
+    "sourceSha256": "5284b829ee6d1f52eefece0582a3068c0fb2b3f78c0e05590fd1d4983596a091",
+    "ffmpeg": "ffmpeg version 7.1.5-0+deb13u1 Copyright (c) 2000-2026 the FFmpeg developers",
+    "startSeconds": 5.0,
+    "durationSeconds": 12,
+    "segmentSeconds": 4,
+    "ladders": {
+      "iq": [
+        {
+          "rate": 90,
+          "initBytes": 848,
+          "segments": [
+            {
+              "bytes": 18470,
+              "quality": 86.7505
+            },
+            {
+              "bytes": 25281,
+              "quality": 82.5479
+            },
+            {
+              "bytes": 22993,
+              "quality": 81.1537
+            }
+          ]
+        },
+        {
+          "rate": 195,
+          "initBytes": 852,
+          "segments": [
+            {
+              "bytes": 76138,
+              "quality": 94.5671
+            },
+            {
+              "bytes": 97882,
+              "quality": 91.5568
+            },
+            {
+              "bytes": 103491,
+              "quality": 90.7801
+            }
+          ]
+        },
+        {
+          "rate": 350,
+          "initBytes": 851,
+          "segments": [
+            {
+              "bytes": 168923,
+              "quality": 97.0291
+            },
+            {
+              "bytes": 174786,
+              "quality": 94.308
+            },
+            {
+              "bytes": 194625,
+              "quality": 94.2991
+            }
+          ]
+        }
+      ],
+      "hls": [
+        {
+          "rate": 90,
+          "initBytes": 847,
+          "segments": [
+            {
+              "bytes": 41995,
+              "quality": 90.8133
+            },
+            {
+              "bytes": 45566,
+              "quality": 85.8057
+            },
+            {
+              "bytes": 45908,
+              "quality": 83.6761
+            }
+          ]
+        },
+        {
+          "rate": 195,
+          "initBytes": 852,
+          "segments": [
+            {
+              "bytes": 86205,
+              "quality": 94.7038
+            },
+            {
+              "bytes": 97563,
+              "quality": 91.5145
+            },
+            {
+              "bytes": 98174,
+              "quality": 90.6508
+            }
+          ]
+        },
+        {
+          "rate": 350,
+          "initBytes": 850,
+          "segments": [
+            {
+              "bytes": 152555,
+              "quality": 96.6285
+            },
+            {
+              "bytes": 173249,
+              "quality": 94.2632
+            },
+            {
+              "bytes": 175656,
+              "quality": 94.1502
+            }
+          ]
+        }
+      ]
+    }
+  }
+]
