@@ -13,12 +13,13 @@
 <div class="compare-top"><h2 id="account-title">Welcome to StreamIQ</h2><button class="button subtle" id="close-account" aria-label="Close account options">×</button></div>
 <p id="account-detail">Sign in for your private media library and API connections, or watch as a guest.</p>
 <div class="account-options" id="sign-in-options">
-<a class="button primary" href="/signin-with-chatgpt?return_to=%2F">Continue with ChatGPT</a>
+<a class="button primary" id="chatgpt-login" href="/signin-with-chatgpt?return_to=%2F" hidden>Continue with ChatGPT</a>
 <a class="button subtle" href="/auth/google/start" id="google-login" hidden>Sign in with Google</a>
 <a class="button subtle" href="/auth/github/start" id="github-login" hidden>Sign in with GitHub</a>
 <p id="account-provider-detail" class="small-copy"></p>
 <button class="button subtle" id="guest-button">Continue as guest</button>
 </div>
+<a href="#profile" class="button subtle" id="profile-link" hidden>Profile settings</a>
 <form method="post" action="/auth/logout" id="external-logout" hidden><button class="button subtle">Sign out</button></form>
 <a class="button subtle" href="/signout-with-chatgpt?return_to=%2F" id="chatgpt-logout" hidden>Sign out</a>
 <p class="notice" id="account-status" aria-live="polite"></p>
@@ -36,7 +37,7 @@
 <button class="hero-play" id="hero-play" aria-label="Play video"><span class="play-icon" aria-hidden="true"></span></button>
 <div class="controls">
 <div class="timeline" id="timeline">
-<div class="timeline-track" id="timeline-track" aria-hidden="true"><div id="seek-buffer"></div></div>
+<div class="timeline-track" id="timeline-track" aria-hidden="true"><div id="seek-buffer"></div><div class="timeline-progress"></div></div>
 <div class="timeline-preview" id="seek-preview" aria-hidden="true" hidden>
 <div class="preview-frames" id="preview-frames"></div>
 <video id="preview-video" muted playsinline preload="none" hidden></video>
@@ -53,6 +54,23 @@
 </div></div></div>
 <div class="clip"><div><h2 id="clip-title">Afterlight Ridge</h2><p id="clip-description">Original animated sample · 24 seconds · Silent</p></div><button class="button subtle" id="sample" hidden>Load demo clip</button></div>
 <p id="player-status" class="notice" aria-live="polite"></p>
+<section class="community-controls" id="demo-community" aria-label="Video actions">
+<div class="video-actions">
+<button class="button subtle" id="demo-like" aria-pressed="false">♡ Like</button>
+<button class="button subtle" id="demo-comment">Comment</button>
+<button class="button subtle" id="demo-share">Share</button>
+<button class="button subtle" id="demo-save" aria-pressed="false">Save</button>
+<button class="button subtle" id="demo-download">Download</button>
+</div>
+<p class="notice" id="demo-message" role="status"></p>
+<div class="panel comments-panel" id="demo-discussion" hidden>
+<h3>Comments</h3>
+<form id="comment-form"><label class="sr" for="comment-text">Add a comment</label>
+<textarea rows="2" id="comment-text" maxlength="500" placeholder="Add a comment…" required></textarea>
+<button class="button primary">Post</button></form>
+<ul id="demo-comments"></ul>
+</div>
+</section>
 </div>
 <aside class="panel network">
 <div class="panel-title"><span class="panel-icon">≋</span><div><h2>Network lab</h2><p>Shape the sample's connection</p></div></div>
@@ -66,7 +84,7 @@
 <label for="bandwidth">Bandwidth <output id="bw-out">0.65 Mbps</output></label><input id="bandwidth" type="range" min=".08" max="5" step=".01" value=".65">
 <label for="latency">Base round-trip latency <output id="rtt-out">120 ms</output></label><input id="latency" type="range" min="0" max="800" step="10" value="120">
 <label for="variability">Bandwidth variability <output id="var-out">55%</output></label><input id="variability" type="range" min="0" max="95" value="55">
-<label for="mode">Profile playback</label><select id="mode"><option value="iq">StreamIQ</option><option value="hls">HLS baseline</option></select>
+<label for="mode">Profile playback</label><select id="mode"><option value="iq">Buffer-aware · Capped CRF</option><option value="hls">Rate-based · Target bitrate</option></select>
 <button class="button primary" id="profile-play"><span class="play-icon" aria-hidden="true"></span> Play demo under profile</button>
 <div class="connection">
 <h3>Live connection</h3>
@@ -78,22 +96,32 @@
 </aside>
 </div>
 <section class="panel comparison" aria-labelledby="compare-title">
-<div class="compare-top"><div><h2 id="compare-title">Streaming comparison</h2><p>Same 24-second clip and network trace for both engines.</p></div><span class="tag">TRACE SIMULATION</span></div>
-<div class="table-scroll"><table><thead><tr><th scope="col">Metric</th><th scope="col"><span class="iq-dot"></span> StreamIQ</th><th scope="col"><span class="base-dot"></span> HLS baseline</th></tr></thead><tbody id="metrics"></tbody></table></div>
-<details><summary>How the comparison works</summary><p>Both players use four-second HLS-compatible fMP4 segments and start after the first segment. StreamIQ uses capped CRF encoding and favors a buffer-aware, quality-efficient rendition. The baseline uses target-bitrate encoding and a throughput-based rendition selector. The standard HLS manifest is available <a href="/media/baseline.m3u8" download>for download</a>.</p><p>Quality per MB is mean SSIM × 100 divided by the total video payload in decimal MB, including initialization segments. SSIM uses the uncompressed sample frames as reference. Rebuffering ratio is stall time divided by playback time plus stall time. Startup latency is time to first playable segment. Timing is simulated from measured bytes, configured bandwidth and request latency. Server regions add a preset delay to both traces. Profile playback uses the same transfer schedule plus browser and delivery overhead. The benchmark covers the bundled sample.</p></details>
+<div class="compare-top"><div><h2 id="compare-title">Streaming comparison</h2><p>One clip, two encoding ladders, and both selectors on each ladder.</p></div><span class="tag">TRACE SIMULATION</span></div>
+<div class="table-scroll"><table class="benchmark-table"><thead><tr>
+<th scope="col">Metric</th>
+<th scope="col">Buffer-aware<br><small>Capped CRF</small></th>
+<th scope="col">Rate-based<br><small>Capped CRF</small></th>
+<th scope="col">Buffer-aware<br><small>Target bitrate</small></th>
+<th scope="col">Rate-based<br><small>Target bitrate</small></th>
+</tr></thead><tbody id="metrics"></tbody></table></div>
+<p class="small-copy match-quality" id="matched-quality"></p>
+<details><summary>How the comparison works</summary>
+<p>Read across the same ladder to compare selectors. The buffer-aware selector uses offline segment-size and SSIM measurements. The rate-based selector is a simulated throughput rule. Both use four-second HLS-compatible fMP4 segments and start after the first segment. The bundled example uses lower bitrate caps on the CRF ladder.</p>
+<p>Payload includes initialization segments when the rendition changes. Startup is the simulated wait for the first segment. Rebuffering is the share of playback and stall time spent stalled. The matched-quality estimate interpolates fixed-rendition payloads at the highest SSIM reachable on both ladders. <a href="https://github.com/Muthuram30/streamiq/tree/main/hosted#benchmark-method">Read the real-clip benchmark</a>.</p>
+</details>
 </section>
 </section>
 <section id="sources" hidden>
-<div class="heading"><div><h1>Media sources</h1><p>Open content from another provider or connect a media feed.</p></div></div>
+<div class="heading"><div><h1>Media sources</h1><p>Open an on-demand video or connect a live stream.</p></div></div>
 <div class="sources-grid">
 <div class="panel source-panel">
 <h2>Open a media link</h2>
-<p>YouTube, Vimeo, Twitch, Netflix and direct MP4, WebM, MP3 or HLS links.</p>
+<p>Use a YouTube Live or Twitch link, a CORS-enabled HLS playlist, or a supported on-demand media URL.</p>
 <form id="link-form" class="source-form">
 <label for="media-link">Provider or media URL</label>
 <input id="media-link" type="url" inputmode="url" placeholder="https://…" required>
 <label for="link-category">Category</label><select id="link-category" data-categories><option value="auto">Detect automatically</option></select>
-<button class="button primary">Open media</button>
+<button class="button primary">Open media</button><button class="button subtle" type="button" id="live-link">Open a live stream</button>
 </form>
 </div>
 <div class="panel source-panel">
@@ -124,7 +152,7 @@
 <div class="compare-top"><h2 id="source-title"></h2><button class="button subtle" id="close-source">Close player</button></div>
 <p id="source-category-label" class="small-copy"></p>
 <p id="source-loading" class="notice" role="status" hidden><span class="spinner" aria-hidden="true"></span> Loading provider</p>
-<div id="source-content"></div>
+<div id="source-content"></div><button class="button subtle" id="go-live" hidden>Jump to live</button>
 <a class="button subtle" id="source-open" target="_blank" rel="noopener noreferrer">Open on provider</a>
 </div>
 </section>
@@ -146,6 +174,33 @@
 <label class="sr" for="library-category">Filter by category</label><select id="library-category" data-categories><option value="all">All media</option></select>
 <input type="search" id="search" placeholder="Search media" aria-label="Search media"></div></div>
 <div class="table-scroll"><table><thead><tr><th scope="col">Name</th><th scope="col">Category</th><th scope="col">Size</th><th scope="col">Uploaded</th><th scope="col">Actions</th></tr></thead><tbody id="file-list"></tbody></table></div>
+</div>
+</div>
+</section>
+<section id="profile" hidden>
+<div class="heading"><div><h1>Profile &amp; community</h1><p>Choose how you appear and find other StreamIQ members.</p></div></div>
+<div class="panel source-panel" id="profile-guest"><h2>Sign in to manage your profile</h2><button class="button primary" id="profile-login">Sign in</button></div>
+<div class="profile-grid" id="profile-member" hidden>
+<div class="panel source-panel">
+<h2>Playback and profile settings</h2>
+<form id="profile-form" class="source-form">
+<label for="profile-display-name">Display name</label>
+<input id="profile-display-name" type="text" maxlength="40" required>
+<p class="small-copy">This name appears on your new comments.</p>
+<label for="profile-speed">Default playback speed</label>
+<select id="profile-speed"><option value=".5">0.5×</option><option value="1">1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="2">2×</option></select>
+<label class="profile-check"><input id="profile-discoverable" type="checkbox"> Show my profile in the member directory</label>
+<button class="button primary">Save settings</button>
+</form>
+<p class="notice" id="profile-message" role="status"></p>
+<h3>Saved media</h3>
+<a href="#stream" id="saved-demo" hidden>Afterlight Ridge</a><p id="saved-empty">Save the demo to find it here.</p>
+</div>
+<div class="panel source-panel">
+<h2>Member directory</h2>
+<ul class="member-list" id="member-list"></ul>
+<p class="small-copy" id="members-message">Loading members…</p>
+<button class="button subtle" id="members-more" hidden>More members</button>
 </div>
 </div>
 </section>

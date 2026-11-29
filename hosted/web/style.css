@@ -329,3 +329,47 @@ select option, select optgroup { background: var(--panel-dark); color: var(--tex
   .control-row button { min-width: 28px; }
 }
 @media (prefers-reduced-motion: reduce) { :root { --control-ease: 0ms; } }
+
+.timeline-progress {
+  width: var(--played, 0%);
+  background: var(--accent);
+  pointer-events: none;
+}
+.community-controls { margin-top: 12px; }
+.video-actions { display: flex; gap: 7px; flex-wrap: wrap; }
+.video-actions .button { min-height: 34px; border-radius: 18px; padding: 6px 12px; }
+.video-actions button[aria-pressed="true"] { color: var(--accent); border-color: #83ae61; background: #283a29; }
+.comments-panel, .match-quality { margin-top: 12px; }
+.comments-panel { padding: 14px; }
+.comments-panel h3, #profile h3 { margin: 0 0 8px; font-size: 14px; }
+#profile h3 { margin-top: 18px; }
+#comment-form { display: flex; align-items: flex-end; gap: 8px; }
+#comment-text {
+  flex: 1;
+  min-width: 0;
+  padding: 8px;
+  color: var(--text);
+  background: var(--panel-dark);
+  border: 1px solid #394359;
+  border-radius: 7px;
+  resize: vertical;
+  font: inherit;
+}
+#demo-comments, .member-list { list-style: none; padding: 0; margin: 8px 0 0; }
+#demo-comments li, .member-list li { border-top: 1px solid var(--line); padding: 8px 0; overflow-wrap: anywhere; }
+#demo-comments p { white-space: pre-wrap; }
+#demo-comments small { margin-left: 7px; color: var(--muted); }
+#demo-comments .button { min-height: 28px; padding: 3px 8px; margin-top: 4px; }
+.member-list li { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.profile-check { display: flex; align-items: center; gap: 6px; }
+.profile-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+#profile-link { margin-top: 10px; }
+#saved-demo { color: var(--accent); }
+.benchmark-table { min-width: 660px; }
+.comparison .benchmark-table th:first-child { width: 24%; }
+.benchmark-table th small { color: var(--muted); font-weight: normal; }
+#go-live { margin-right: 7px; }
+@media (max-width: 680px) {
+  .profile-grid { grid-template-columns: 1fr; }
+  .video-actions .button { padding-inline: 9px; }
+}
