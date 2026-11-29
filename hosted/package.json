@@ -1,0 +1,10 @@
+{
+  "name": "streamiq",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "dev": "node preview.mjs",
+    "test": "node --test core.test.js"
+  }
+}
