@@ -25,7 +25,8 @@ MAX_CATALOG = 10
 MAX_FILE_SIZE = 1024 * 1024 * 1024
 CHUNK = 1024 * 1024
 VIDEO_TYPES = {".mp4": "video/mp4", ".webm": "video/webm", ".ogg": "video/ogg"}
-lock = threading.RLock()
+upload_slots = threading.BoundedSemaphore(MAX_UPLOADS)
+LOCAL_HOSTS = {"127.0.0.1:8000", "localhost:8000"}
 
 
 def database():
@@ -131,7 +132,23 @@ class Handler(BaseHTTPRequestHandler):
             self.wfile.write(body)
 
     def error(self, code, message):
-        self.respond(code, json.dumps({"error": message}).encode())
+        self.respond(code, json.dumps({"error": message}).encode(),
+                     head=getattr(self, "command", "") == "HEAD")
+
+    def allow_local_request(self, write=False):
+        hosts = self.headers.get_all("Host", [])
+        if len(hosts) != 1 or hosts[0].lower() not in LOCAL_HOSTS:
+            self.close_connection = True
+            self.error(403, "Use the local StreamIQ address")
+            return False
+        if write:
+            origins = self.headers.get_all("Origin", [])
+            same_origin = f"http://{hosts[0].lower()}"
+            if (origins and origins != [same_origin]) or self.headers.get("Sec-Fetch-Site") == "cross-site":
+                self.close_connection = True
+                self.error(403, "Open StreamIQ before changing the library")
+                return False
+        return True
 
     def do_HEAD(self):
         self.route(head=True)
@@ -140,6 +157,8 @@ class Handler(BaseHTTPRequestHandler):
         self.route()
 
     def route(self, head=False):
+        if not self.allow_local_request():
+            return
         path = urlparse(self.path).path
         if path == "/api/library":
             body = json.dumps({"catalog": catalog_items(), "uploads": upload_items(),
@@ -243,6 +262,11 @@ class Handler(BaseHTTPRequestHandler):
             pass
 
     def do_POST(self):
+        if not self.allow_local_request(write=True):
+            return
+        if self.headers.get_all("Transfer-Encoding") or len(self.headers.get_all("Content-Length", [])) != 1:
+            self.close_connection = True
+            return self.error(400, "Send one Content-Length header and an unencoded request body")
         route = urlparse(self.path).path
         if route == "/api/playback":
             return self.save_playback()
@@ -263,33 +287,44 @@ class Handler(BaseHTTPRequestHandler):
         stored = identifier + suffix
         temporary = UPLOADS / (stored + ".part")
         destination = UPLOADS / stored
-        with lock:
+        if not upload_slots.acquire(blocking=False):
+            self.close_connection = True
+            return self.error(409, "All upload slots are in use. Try again shortly")
+        try:
             with closing(database()) as connection:
                 count = connection.execute("SELECT COUNT(*) FROM uploads").fetchone()[0]
+            if count >= MAX_UPLOADS:
+                self.close_connection = True
+                return self.error(409, "Your Drive is full. It holds 3 videos")
+
+            remaining = length
+            with temporary.open("xb") as output:
+                while remaining:
+                    block = self.rfile.read(min(CHUNK, remaining))
+                    if not block:
+                        raise ConnectionError("Upload interrupted")
+                    output.write(block)
+                    remaining -= len(block)
+            if not valid_video(temporary):
+                return self.error(415, "The file does not contain a playable video stream")
+
+            # Reserve a database write only after receiving and validating the file.
+            with closing(database()) as connection:
+                connection.execute("BEGIN IMMEDIATE")
+                count = connection.execute("SELECT COUNT(*) FROM uploads").fetchone()[0]
                 if count >= MAX_UPLOADS:
-                    self.close_connection = True
                     return self.error(409, "Your Drive is full. It holds 3 videos")
-                try:
-                    remaining = length
-                    with temporary.open("xb") as output:
-                        while remaining:
-                            block = self.rfile.read(min(CHUNK, remaining))
-                            if not block:
-                                raise ConnectionError("Upload interrupted")
-                            output.write(block)
-                            remaining -= len(block)
-                    if not valid_video(temporary):
-                        temporary.unlink(missing_ok=True)
-                        return self.error(415, "The file does not contain a playable video stream")
-                    os.replace(temporary, destination)
-                    connection.execute("INSERT INTO uploads (id, filename, stored, size) VALUES (?, ?, ?, ?)",
-                                       (identifier, filename, stored, length))
-                    connection.commit()
-                except (OSError, sqlite3.Error, ConnectionError):
-                    temporary.unlink(missing_ok=True)
-                    destination.unlink(missing_ok=True)
-                    self.close_connection = True
-                    return self.error(500, "Upload could not be saved")
+                os.replace(temporary, destination)
+                connection.execute("INSERT INTO uploads (id, filename, stored, size) VALUES (?, ?, ?, ?)",
+                                   (identifier, filename, stored, length))
+                connection.commit()
+        except (OSError, sqlite3.Error):
+            destination.unlink(missing_ok=True)
+            self.close_connection = True
+            return self.error(500, "Upload could not be saved")
+        finally:
+            temporary.unlink(missing_ok=True)
+            upload_slots.release()
         self.respond(201, json.dumps(file_entry(identifier, filename, length, "uploads")).encode())
 
     def save_playback(self):

@@ -4,6 +4,7 @@ import argparse
 import subprocess
 import sys
 from pathlib import Path
+from tempfile import NamedTemporaryFile
 
 import app
 
@@ -22,11 +23,17 @@ def sources():
             yield item, source
 
 
+def temporary_output(destination, suffix):
+    with NamedTemporaryFile(dir=destination.parent, prefix=destination.stem + "-",
+                            suffix=suffix, delete=False) as stream:
+        return Path(stream.name)
+
+
 def prepare(item, source):
     destination = app.efficient_path(item["section"], item["id"])
     poster = app.poster_path(item["section"], item["id"])
     if not poster.is_file() or poster.stat().st_mtime < source.stat().st_mtime:
-        thumbnail = poster.with_suffix(".thumbnail")
+        thumbnail = temporary_output(poster, ".thumbnail")
         try:
             subprocess.run(["ffmpeg", "-nostdin", "-hide_banner", "-loglevel", "error",
                             "-ss", "0.5", "-i", str(source), "-frames:v", "1",
@@ -35,24 +42,23 @@ def prepare(item, source):
                            check=True)
             thumbnail.replace(poster)
         except (OSError, subprocess.CalledProcessError):
+            pass
+        finally:
             thumbnail.unlink(missing_ok=True)
     if destination.exists() and destination.stat().st_mtime >= source.stat().st_mtime:
         print(f"Ready: {item['name']}")
         return True
-    temporary = destination.with_suffix(".encoding")
-    if temporary.exists():
-        print(f"Encoding already in progress: {item['name']}", file=sys.stderr)
-        return False
     if not app.valid_video(source):
         print(f"Skipped invalid video: {item['name']}", file=sys.stderr)
         return False
+    temporary = temporary_output(destination, ".encoding")
     command = [
         "ffmpeg", "-nostdin", "-hide_banner", "-loglevel", "error", "-i", str(source),
         "-map", "0:v:0", "-map", "0:a:0?", "-vf",
         "scale=854:480:force_original_aspect_ratio=decrease:force_divisible_by=2",
         "-c:v", "libx264", "-preset", "medium", "-crf", "28", "-maxrate", "900k",
         "-bufsize", "1800k", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "96k",
-        "-movflags", "+faststart", "-f", "mp4", str(temporary),
+        "-movflags", "+faststart", "-f", "mp4", "-y", str(temporary),
     ]
     print(f"Encoding: {item['name']}", flush=True)
     try:
@@ -63,9 +69,10 @@ def prepare(item, source):
         print(f"Ready: {item['name']} ({destination.stat().st_size / 1048576:.1f} MB)")
         return True
     except (OSError, subprocess.CalledProcessError, ValueError) as error:
-        temporary.unlink(missing_ok=True)
         print(f"Failed: {item['name']}: {error}", file=sys.stderr)
         return False
+    finally:
+        temporary.unlink(missing_ok=True)
 
 
 def main():
