@@ -40,17 +40,31 @@ class LibraryTests(unittest.TestCase):
     def request(method, path, body=b"", headers=None):
         handler = app.Handler.__new__(app.Handler)
         handler.path = path
+        handler.command = method.removeprefix("do_")
         handler.rfile = io.BytesIO(body)
         handler.wfile = io.BytesIO()
         handler.headers = Message()
         handler.headers["Content-Length"] = str(len(body))
-        for key, value in (headers or {}).items():
+        for key, value in {"Host": "localhost:8000", **(headers or {})}.items():
             handler.headers[key] = value
         handler.send_response = lambda status: setattr(handler, "status", status)
         handler.send_header = lambda key, value: None
         handler.end_headers = lambda: None
         getattr(handler, method)()
         return handler.status, handler.wfile.getvalue()
+
+    def test_rejects_nonlocal_hosts_and_cross_origin_writes(self):
+        for method in ("do_GET", "do_HEAD", "do_POST"):
+            status, body = self.request(method, "/api/library", headers={"Host": "example.org:8000"})
+            self.assertEqual(status, 403)
+            if method == "do_HEAD":
+                self.assertEqual(body, b"")
+        for origin in ("https://example.org", "null", "http://127.0.0.1:8000"):
+            status, _ = self.request("do_POST", "/api/uploads", headers={"Origin": origin})
+            self.assertEqual(status, 403)
+        self.assertEqual(self.request("do_GET", "/api/library", headers={"Host": "127.0.0.1:8000"})[0], 200)
+        self.assertEqual(self.request("do_POST", "/api/playback", b"{}",
+                                      {"Origin": "http://localhost:8000"})[0], 400)
 
     def test_01_prepare_and_seek(self):
         item = app.catalog_items()[0]
