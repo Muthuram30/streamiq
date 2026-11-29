@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="StreamIQ streaming workspace, media library and network lab">
+<title>StreamIQ · Streaming workspace</title><link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header class="top"><div class="top-inner"><a class="brand" href="#stream"><span class="mark">▷</span>Stream<span>IQ</span></a>
+<nav aria-label="Workspace"><a href="#stream" data-page="stream">Streaming</a><a href="#sources" data-page="sources">Sources</a><a href="#library" data-page="library">Library</a></nav>
+<button class="button subtle account-button" id="account-button" aria-haspopup="dialog">Account</button></div></header>
+<dialog class="panel account-dialog" id="account-dialog" aria-labelledby="account-title">
+<div class="compare-top"><h2 id="account-title">Welcome to StreamIQ</h2><button class="button subtle" id="close-account" aria-label="Close account options">×</button></div>
+<p id="account-detail">Sign in for your private media library and API connections, or watch as a guest.</p>
+<div class="account-options" id="sign-in-options">
+<a class="button primary" href="/signin-with-chatgpt?return_to=%2F">Continue with ChatGPT</a>
+<a class="button subtle" href="/auth/google/start" id="google-login" hidden>Sign in with Google</a>
+<a class="button subtle" href="/auth/github/start" id="github-login" hidden>Sign in with GitHub</a>
+<p id="account-provider-detail" class="small-copy"></p>
+<button class="button subtle" id="guest-button">Continue as guest</button>
+</div>
+<form method="post" action="/auth/logout" id="external-logout" hidden><button class="button subtle">Sign out</button></form>
+<a class="button subtle" href="/signout-with-chatgpt?return_to=%2F" id="chatgpt-logout" hidden>Sign out</a>
+<p class="notice" id="account-status" aria-live="polite"></p>
+</dialog>
+<main>
+<section id="stream">
+<div class="heading"><div><h1>Streaming workspace</h1><p>Watch your videos or test adaptive playback under changing network conditions.</p></div><a class="button subtle" href="#library">↑ &nbsp; Upload media</a></div>
+<div class="workspace">
+<div class="player-column">
+<div class="screen" id="screen">
+<video id="video" playsinline preload="metadata" poster="/media/poster.jpg" src="/media/sample.mp4" aria-label="Video player"></video>
+<div class="audio-art" id="audio-art" aria-hidden="true" hidden>♫</div>
+<div class="player-loading" id="player-loading" role="status" hidden><span class="spinner" aria-hidden="true"></span> Loading media</div>
+<div class="screen-label" id="screen-label">DEMO CLIP</div>
+<button class="hero-play" id="hero-play" aria-label="Play video"><span class="play-icon" aria-hidden="true"></span></button>
+<div class="controls">
+<div class="timeline" id="timeline">
+<div class="timeline-track" id="timeline-track" aria-hidden="true"><div id="seek-buffer"></div></div>
+<div class="timeline-preview" id="seek-preview" aria-hidden="true" hidden>
+<div class="preview-frames" id="preview-frames"></div>
+<video id="preview-video" muted playsinline preload="none" hidden></video>
+<span class="preview-time" id="preview-time"></span>
+</div>
+<input type="range" id="seek" min="0" max="0" step=".01" value="0" aria-label="Seek" disabled>
+</div>
+<div class="control-row">
+<button id="play" title="Play or pause (Space)" aria-label="Play"><span class="play-icon" aria-hidden="true"></span></button><button id="back" title="Back 10 seconds" aria-label="Back 10 seconds">↶︎<small>10</small></button><button id="forward" title="Forward 10 seconds" aria-label="Forward 10 seconds">↷︎<small>10</small></button>
+<span id="time">0:00 / 0:24</span><div class="spacer"></div>
+<button id="mute" aria-label="Mute" title="Mute"><span aria-hidden="true">◖))</span></button>
+<label class="sr" for="speed">Playback speed</label><select id="speed"><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="2">2×</option></select>
+<button id="fit" aria-label="Fit or fill frame" title="Fit or fill frame">▣︎</button><button id="full" aria-label="Fullscreen" title="Fullscreen">⛶︎</button>
+</div></div></div>
+<div class="clip"><div><h2 id="clip-title">Afterlight Ridge</h2><p id="clip-description">Original animated sample · 24 seconds · Silent</p></div><button class="button subtle" id="sample" hidden>Load demo clip</button></div>
+<p id="player-status" class="notice" aria-live="polite"></p>
+</div>
+<aside class="panel network">
+<div class="panel-title"><span class="panel-icon">≋</span><div><h2>Network lab</h2><p>Shape the sample's connection</p></div></div>
+<label for="profile">Network profile</label><select id="profile"><option value="stable">Stable Wi-Fi</option><option value="fiveg">5G</option><option value="commute" selected>Variable 4G</option><option value="weak">Constrained 3G</option><option value="custom">Custom</option></select>
+<div class="region-actions"><label for="region">Simulated server region</label><button class="button subtle" id="find-region" aria-describedby="region-location">Use my location</button></div>
+<select id="region" aria-describedby="region-rtt">
+<option value="0">Default trace</option>
+</select>
+<p class="small-copy region-location" id="region-location" role="status">Location stays on this device.</p>
+<p class="region-rtt" id="region-rtt" hidden></p>
+<label for="bandwidth">Bandwidth <output id="bw-out">0.65 Mbps</output></label><input id="bandwidth" type="range" min=".08" max="5" step=".01" value=".65">
+<label for="latency">Base round-trip latency <output id="rtt-out">120 ms</output></label><input id="latency" type="range" min="0" max="800" step="10" value="120">
+<label for="variability">Bandwidth variability <output id="var-out">55%</output></label><input id="variability" type="range" min="0" max="95" value="55">
+<label for="mode">Profile playback</label><select id="mode"><option value="iq">StreamIQ</option><option value="hls">HLS baseline</option></select>
+<button class="button primary" id="profile-play"><span class="play-icon" aria-hidden="true"></span> Play demo under profile</button>
+<div class="connection">
+<h3>Live connection</h3>
+<div class="connection-row"><span>Browser estimate</span><output id="connection-estimate">—</output></div>
+<div class="connection-row"><span>To StreamIQ</span><output id="speed-reading" aria-live="polite">—</output></div>
+<p id="speed-detail" class="small-copy">Measure your connection to this site.</p>
+<div class="connection-actions"><button class="button subtle" id="speed-check">Check speed</button><label for="speed-live"><input type="checkbox" id="speed-live"> Refresh live</label></div>
+</div>
+</aside>
+</div>
+<section class="panel comparison" aria-labelledby="compare-title">
+<div class="compare-top"><div><h2 id="compare-title">Streaming comparison</h2><p>Same 24-second clip and network trace for both engines.</p></div><span class="tag">TRACE SIMULATION</span></div>
+<div class="table-scroll"><table><thead><tr><th scope="col">Metric</th><th scope="col"><span class="iq-dot"></span> StreamIQ</th><th scope="col"><span class="base-dot"></span> HLS baseline</th></tr></thead><tbody id="metrics"></tbody></table></div>
+<details><summary>How the comparison works</summary><p>Both players use four-second HLS-compatible fMP4 segments and start after the first segment. StreamIQ uses capped CRF encoding and favors a buffer-aware, quality-efficient rendition. The baseline uses target-bitrate encoding and a throughput-based rendition selector. The standard HLS manifest is available <a href="/media/baseline.m3u8" download>for download</a>.</p><p>Quality per MB is mean SSIM × 100 divided by the total video payload in decimal MB, including initialization segments. SSIM uses the uncompressed sample frames as reference. Rebuffering ratio is stall time divided by playback time plus stall time. Startup latency is time to first playable segment. Timing is simulated from measured bytes, configured bandwidth and request latency. Server regions add a preset delay to both traces. Profile playback uses the same transfer schedule plus browser and delivery overhead. The benchmark covers the bundled sample.</p></details>
+</section>
+</section>
+<section id="sources" hidden>
+<div class="heading"><div><h1>Media sources</h1><p>Open content from another provider or connect a media feed.</p></div></div>
+<div class="sources-grid">
+<div class="panel source-panel">
+<h2>Open a media link</h2>
+<p>YouTube, Vimeo, Twitch, Netflix and direct MP4, WebM, MP3 or HLS links.</p>
+<form id="link-form" class="source-form">
+<label for="media-link">Provider or media URL</label>
+<input id="media-link" type="url" inputmode="url" placeholder="https://…" required>
+<label for="link-category">Category</label><select id="link-category" data-categories><option value="auto">Detect automatically</option></select>
+<button class="button primary">Open media</button>
+</form>
+</div>
+<div class="panel source-panel">
+<h2>API connections</h2>
+<p id="sources-guest">Sign in to connect a media feed or use API search. <button class="button subtle" id="sources-login">Sign in</button></p>
+<div id="sources-member" hidden>
+<form id="youtube-form" class="source-form">
+<label for="youtube-query">Search YouTube</label>
+<input id="youtube-query" type="search" maxlength="120" placeholder="Search embeddable videos" required>
+<button class="button subtle" id="youtube-search">Search</button>
+<p class="small-copy" id="youtube-availability" hidden>Search requires a server API key. Video links work above.</p>
+</form>
+<form id="feed-form" class="source-form">
+<label for="feed-url">Video provider or AI agent feed URL</label>
+<input id="feed-url" type="url" inputmode="url" placeholder="https://…/media.json" required>
+<button class="button subtle" id="feed-connect">Connect feed</button>
+<p class="small-copy">The HTTPS feed must allow CORS and return an <code>items</code> array with a URL for each item.</p>
+</form>
+</div>
+</div>
+</div>
+<p class="notice" id="source-status" role="status"></p>
+<div class="panel source-panel source-results" id="source-results" hidden>
+<div class="compare-top"><h2>Connected media</h2><label for="source-category">Category</label><select id="source-category" data-categories><option value="all">All media</option></select></div>
+<ul id="source-items"></ul>
+</div>
+<div class="panel source-panel source-player" id="source-player" hidden>
+<div class="compare-top"><h2 id="source-title"></h2><button class="button subtle" id="close-source">Close player</button></div>
+<p id="source-category-label" class="small-copy"></p>
+<p id="source-loading" class="notice" role="status" hidden><span class="spinner" aria-hidden="true"></span> Loading provider</p>
+<div id="source-content"></div>
+<a class="button subtle" id="source-open" target="_blank" rel="noopener noreferrer">Open on provider</a>
+</div>
+</section>
+<section id="library" hidden>
+<div class="heading"><div><h1>Media library</h1><p>Upload and organize your private videos and audio.</p></div><a class="button subtle" href="#stream">← &nbsp; Back to streaming</a></div>
+<div class="panel library-panel" id="library-guest">
+<h2>Sign in to use your library</h2><p>Uploads, downloads and file management are available to signed-in accounts.</p>
+<button class="button primary" id="library-login">Sign in</button>
+</div>
+<div id="library-member" hidden>
+<div class="panel library-panel" id="drop">
+<span class="panel-icon">↑</span><h2>Drop media here</h2><p>MP4, WebM or MP3, up to 25 MB each.</p>
+<div class="upload-options"><label for="upload-category">Video category</label><select id="upload-category" data-categories><option value="library">Library videos</option></select></div>
+<label for="files" class="button primary">Choose files</label><input type="file" id="files" accept=".mp4,.webm,.mp3,video/mp4,video/webm,audio/mpeg" multiple class="sr">
+</div>
+<p class="notice" id="upload-status" aria-live="polite"><span class="spinner" aria-hidden="true" id="upload-spinner" hidden></span> <span id="upload-message"></span></p>
+<div class="panel files-panel">
+<div class="compare-top"><div><h2>Your media</h2><p id="capacity">Loading storage…</p></div><div class="library-filters">
+<label class="sr" for="library-category">Filter by category</label><select id="library-category" data-categories><option value="all">All media</option></select>
+<input type="search" id="search" placeholder="Search media" aria-label="Search media"></div></div>
+<div class="table-scroll"><table><thead><tr><th scope="col">Name</th><th scope="col">Category</th><th scope="col">Size</th><th scope="col">Uploaded</th><th scope="col">Actions</th></tr></thead><tbody id="file-list"></tbody></table></div>
+</div>
+</div>
+</section>
+</main>
+<footer><span>StreamIQ</span><span>Adaptive streaming prototype</span></footer>
+<script type="module" src="/app.js"></script>
+<script type="module" src="/network.js"></script>
+</body>
+</html>
