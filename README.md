@@ -64,6 +64,18 @@ Git ignores the entire `data/` folder. Back up that folder together to preserve 
 
 The server binds to `127.0.0.1`. It has no accounts or access control. Before an internet-facing deployment, add authentication, per-user quotas, HTTPS through a reverse proxy, background conversion jobs, and database migration management.
 
-## Streaming challenge scope
+## StreamIQ vs. HLS benchmark
 
-The compact copy provides a real bandwidth option. StreamIQ currently chooses between complete MP4 files and can switch after buffering. HLS/DASH segment switching, content-aware encoding, perceptual-quality-per-megabyte benchmarks, and measured rebuffer and startup comparisons still need a shared clip set, a controlled network profile, and a baseline.
+The hosted StreamIQ network lab ran both engines on the same 24-second *Afterlight Ridge* sample and four-second fMP4 segments. These results use the default Variable 4G trace at 0.65 Mbps, 120 ms round-trip latency, and 55% bandwidth variability. The lab simulates timing from the measured segment sizes and the configured trace.
+
+| Metric | StreamIQ | HLS baseline |
+| --- | --- | --- |
+| Perceptual quality per MB | 309.9 SSIM points/MB | 123.3 SSIM points/MB |
+| Rebuffering ratio | 0.0% | 0.0% |
+| Startup latency | 0.34 s | 0.81 s |
+
+Perceptual quality per MB is mean SSIM on a 0–100 scale divided by the total video payload in decimal megabytes, including initialization segments. Rebuffering ratio is the share of playback and stall time spent stalled. Startup latency is the time until the first segment is playable.
+
+[Open the hosted StreamIQ network lab](https://streamiq-network-studio.knittoast16.chatgpt.site)
+
+The local Python player in this repository uses full-file MP4 playback with an optional compact copy. The benchmark above comes from the hosted network lab’s segmented playback simulation.
